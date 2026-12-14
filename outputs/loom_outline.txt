@@ -1,0 +1,13 @@
+2–3 minute Loom outline (camera on)
+
+0:00–0:20 — Introduce the task: predict posted freight rates and produce 12,000 validation predictions plus the fixed December chart.
+
+0:20–0:45 — Data findings: 48,000 labeled rows from January–October 2025; 12,000 unlabeled validation rows from November–December; missing weight and market_index values were found.
+
+0:45–1:15 — Data quality and features: use pickup, delivery, distance, equipment, weight, and date-derived calendar features. CatBoost handles categorical columns and missing numeric weight values. The December input lacks coordinates and market indicators, so the model uses only features available in every required dataset.
+
+1:15–1:45 — Validation/model: chronological split, January–September for fitting and October for holdout. CatBoost Regressor was chosen for native categorical support and nonlinear relationships. Report October MAE $114.05, RMSE $647.02, R² 0.8208; clarify these are local holdout results, not the hidden assessment score.
+
+1:45–2:20 — Code walkthrough: show make_features(), chronological split, early stopping, refit on all labeled data, and generation of both prediction CSVs.
+
+2:20–2:40 — Deliverables: show validation_predictions.csv, the 31-row December file, and candidate_december.png. Finish by showing the GitHub repository and how to reproduce the run.
