@@ -2,63 +2,51 @@
 
 A reproducible CatBoost regression solution for the Spotter Machine Learning Engineer assessment.
 
-## Project structure
+## Requirements
+- Python 3.11 recommended
+- Assessment-provided CSV input files
+- Dependencies listed in requirements.txt
 
-- `data/`: supplied CSV files
-- `train.py`: chronological validation, model fitting, and prediction generation
-- `score.py`: output validation and December chart generation
-- `models/`: saved CatBoost model (generated when training runs)
-- `outputs/`: final CSVs and scorer chart (generated when training runs)
+## Input Data
+The assessment CSV files are not included in this repository.
+Place the following files inside the data folder:
+- train_test.csv
+- validation.csv
+- validation_predictions_template.csv
+- december_chart_inputs.csv
 
 ## Setup
-
-Python 3.10+ is recommended.
-
-```bash
 python -m venv .venv
-# Windows PowerShell:
 .venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
-
 python -m pip install -r requirements.txt
-```
 
 ## Run
-
-From the repository root:
-
-```bash
 python train.py
 python score.py --predictions outputs/validation_predictions.csv --december-predictions outputs/december_chart_inputs_completed.csv
-```
 
-The prediction file contains exactly `load_id,predicted_rate`. The scorer creates
-`scorer_results/candidate_december.png`.
+## Validation Design
+January-September 2025: Training
+October 2025: Chronological holdout
+All labeled rows: Final model retraining
 
-## Validation design
+October holdout metrics:
+- MAE: $114.05
+- RMSE: $647.02
+- R2: 0.8208
 
-The labeled development data covers January 1 through October 31, 2025.
-The assessment validation file covers November and December 2025. To imitate
-future deployment, the model is evaluated chronologically: January–September
-is used for fitting and October is held out. The final model is then refit on
-all labeled rows.
+These are local holdout metrics, not Spotter's hidden validation score.
 
-The October experiment reported MAE about $114.05, RMSE about $647.02, and
-R² about 0.8208 for the shared feature set used by both the validation and
-December inputs. These are local holdout metrics, not Spotter's hidden
-validation score.
+## Features
+Pickup, delivery, distance, equipment, weight, and date-derived calendar features.
 
-## Features and preprocessing
+CatBoost handles categorical features and missing numeric weight values.
 
-The model uses pickup, delivery, distance, equipment, weight, and date-derived
-calendar features. Pickup, delivery, and equipment are treated as categorical
-features by CatBoost. Missing numeric weight values are handled natively by
-CatBoost. The selected feature set is deliberately restricted to columns
-available in the December chart inputs as well as the training/validation data.
-This avoids fabricating missing December fields such as coordinates,
-market_index, or quote_signal.
+The feature set is restricted to columns available in all required datasets.
 
 ## Reproducibility
+- Model: CatBoost Regressor
+- Random seed: 42
+- Model configuration: train.py
+- Saved model: models/freight_rate_catboost.cbm
 
-Random seed: 42. Model hyperparameters and split logic are defined in `train.py`.
+The supplied scorer validates output structure and December constraints. Spotter calculates final hidden validation metrics.
